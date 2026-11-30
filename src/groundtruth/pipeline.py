@@ -17,7 +17,10 @@ def ingest(store: Store, folder: Path) -> dict[str, int]:
 
 def analyze(store: Store, folder: Path | None = None, use_llm: bool = False) -> dict:
     report: dict = {}
-    if folder and (folder / "transcripts").is_dir():
+    if folder and (folder / "raid.yaml").exists():
+        # RAID was extracted upstream (by a person or the host coding agent).
+        report["meeting"] = "raid.yaml provided - built-in transcript extraction skipped"
+    elif folder and (folder / "transcripts").is_dir():
         report["meeting"] = MeetingAgent(store, use_llm=use_llm).run(folder / "transcripts")
     engine = StatusEngine(store)
     upstream, proposals = EarlyWarningAgent(store).run(engine.signals())

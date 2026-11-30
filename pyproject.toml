@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "groundtruth"
-version = "0.1.0"
+version = "0.2.0"
 description = "The agentic PMO: one central ground truth, computed status, many channels."
 readme = "README.md"
 requires-python = ">=3.11"
@@ -27,3 +27,9 @@ packages = ["src/groundtruth"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Default view templates and the Phoenix demo ship inside the wheel, so
+# `uvx`/`pip install git+...` works without a checkout of this repository.
+[tool.hatch.build.targets.wheel.force-include]
+"views" = "groundtruth/_defaults/views"
+"demo/phoenix" = "groundtruth/_defaults/demo"

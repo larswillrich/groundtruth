@@ -1,0 +1,7 @@
+# Codex appearance for this skill (optional; ignored by other agents).
+interface:
+  display_name: "GROUNDTRUTH: Agentic PMO"
+  short_description: "Computed programme status, watermelon check, decision-ready steering committee briefings"
+  default_prompt: "Run the GROUNDTRUTH demo and explain what it found."
+policy:
+  allow_implicit_invocation: true

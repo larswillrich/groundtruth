@@ -6,16 +6,41 @@
 
 **Status is computed, not reported. Decisions, not decks. One truth, many channels.**
 
-[The story](docs/story.md) · [How it works](#how-it-works) · [Run the demo](#run-it-in-60-seconds) · [Adoption path](docs/adoption.md) · [Roadmap](#roadmap)
+[Install](#install-in-one-line) · [The story](docs/story.md) · [How it works](#how-it-works) · [Adoption path](docs/adoption.md) · [Roadmap](#roadmap)
 
 ![Python](https://img.shields.io/badge/python-3.11%2B-0f766e)
-![Tests](https://img.shields.io/badge/tests-11%20passing-15803d)
+![Tests](https://img.shields.io/badge/tests-16%20passing-15803d)
+![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-d97757)
+![Codex](https://img.shields.io/badge/Codex-skill-14181f)
 ![Status](https://img.shields.io/badge/stage-Wingman%20MVP-b45309)
 ![Data](https://img.shields.io/badge/demo%20data-100%25%20synthetic-5b6472)
 
 <img src="docs/img/steerco.png" alt="GROUNDTRUTH steering committee view" width="900">
 
 </div>
+
+---
+
+## Install in one line
+
+GROUNDTRUTH is an **agent skill**. Your coding agent (Claude Code or Codex) is the interface and brings the language model. GROUNDTRUTH brings the PMO engine. No API key, no server, no IT project.
+
+**Claude Code**
+```bash
+claude plugin install groundtruth --marketplace larswillrich/groundtruth
+```
+
+**Codex** (or Claude Code without plugins)
+```bash
+curl -fsSL https://raw.githubusercontent.com/larswillrich/groundtruth/main/install.sh | sh
+```
+
+Then just say:
+
+> *"Run the GROUNDTRUTH demo"*: a synthetic bank programme, end to end, in two minutes.
+> *"Set up GROUNDTRUTH for my programme"*: hand over your Jira export, transcripts and status templates; the agent maps them, validates them and renders the steering committee view.
+
+The runtime installs itself on first use (via `uv` or Python 3.11+). Org-wide roll-out, restricted networks and pinning: **[docs/install.md](docs/install.md)**.
 
 ---
 
@@ -146,13 +171,12 @@ The same view renders to every channel. Change the data, and every channel chang
 
 ---
 
-## Run it in 60 seconds
+## Run it without an agent
+
+Prefer the terminal? The engine is a normal CLI:
 
 ```bash
-git clone https://github.com/larswillrich/groundtruth.git && cd groundtruth
-python -m venv .venv && source .venv/bin/activate
-pip install -e ".[dev]"
-
+pip install "git+https://github.com/larswillrich/groundtruth"
 groundtruth demo          # ingest → agents → owners react → all five channels
 groundtruth serve         # live cockpit on http://127.0.0.1:8765
 ```
@@ -174,6 +198,8 @@ groundtruth serve         # live cockpit on http://127.0.0.1:8765
 More commands:
 
 ```bash
+groundtruth init my-programme                        # scaffold a workspace for a real programme
+groundtruth validate my-programme                    # check files against the import format
 groundtruth views                                    # list view templates
 groundtruth publish board --channel pptx             # any view, any channel
 groundtruth attest WS07 --by "R. Costa" --challenge "Approval expected shortly"
@@ -181,6 +207,8 @@ groundtruth analyze demo/phoenix --llm               # Claude-based meeting extr
 groundtruth schema                                   # export the Ground Truth Model as JSON Schema
 pytest                                               # the story as executable tests
 ```
+
+Import format (what the agent produces from your exports): **[skills/groundtruth/references/import-format.md](skills/groundtruth/references/import-format.md)**
 
 ---
 
@@ -196,7 +224,7 @@ The architecture never changes. Only the connectors get deeper.
 | **Autonomy** | L1–L2 | L2–L3 | L3–L4 |
 | **IT effort** | none | light | platform |
 | **Time to value** | 2–4 weeks | 2–3 months | 6–12 months |
-| **This repo** | ✅ **today** | next | vision |
+| **This repo** | ✅ **today**, as a skill | next | vision |
 
 📈 **[Full adoption model, governance, roles and industries →](docs/adoption.md)**
 
@@ -216,10 +244,13 @@ The architecture never changes. Only the connectors get deeper.
 
 ```
 groundtruth/
+├── skills/groundtruth/     # the agent skill: SKILL.md, launcher, import format, Jira mapping, view reference
+├── .claude-plugin/         # Claude Code plugin + marketplace manifests
+├── install.sh              # one-line installer for Claude Code and Codex
 ├── src/groundtruth/
 │   ├── model.py            # Ground Truth Model (pydantic)
 │   ├── store.py            # central store + append-only audit trail
-│   ├── connectors.py       # source systems → model (exports today, APIs next)
+│   ├── connectors.py       # files → model, validation (exports today, APIs next)
 │   ├── agents/             # meeting · status engine · early warning
 │   ├── views.py            # view templates → channel-neutral view model
 │   ├── channels/           # web · pptx · email · teams (+ json)
@@ -227,8 +258,8 @@ groundtruth/
 │   └── cli.py
 ├── views/                  # steerco.yaml · board.yaml · pmo.yaml · cfo.yaml
 ├── demo/phoenix/           # synthetic programme: plan, Jira, SAP, transcripts, old templates
-├── tests/                  # the Phoenix story as executable tests
-└── docs/                   # story · adoption model · screenshots
+├── tests/                  # the Phoenix story + the install path as executable tests
+└── docs/                   # story · adoption model · install guide · screenshots
 ```
 
 ## Roadmap
@@ -237,6 +268,7 @@ groundtruth/
 - [x] Meeting agent, status engine, early warning, decision proposals
 - [x] Declarative view templates, rendered to web, PowerPoint, e-mail, Teams and JSON
 - [x] Synthetic Phoenix demo and story-driven tests
+- [x] One-line install as Claude Code plugin and Codex/Claude skill; the host agent does the language work (no API key)
 - [ ] Read-only connectors: Jira Cloud, Confluence, MS Graph (Teams transcripts), via MCP
 - [ ] LLM narrative per audience ("explain WS07 to the CFO"), always grounded in the store with citations
 - [ ] Chaser agent with approval flow (L3)

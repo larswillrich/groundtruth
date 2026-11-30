@@ -1,0 +1,13 @@
+{
+  "name": "groundtruth",
+  "description": "GROUNDTRUTH: the agentic PMO",
+  "owner": { "name": "Lars-Oliver Willrich" },
+  "plugins": [
+    {
+      "name": "groundtruth",
+      "source": "./",
+      "description": "Agentic PMO: computed status, watermelon check, decision-ready briefings (web, PowerPoint, e-mail, Teams).",
+      "category": "productivity"
+    }
+  ]
+}

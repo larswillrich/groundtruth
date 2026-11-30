@@ -1,0 +1,9 @@
+{
+  "name": "groundtruth",
+  "version": "0.2.0",
+  "description": "Agentic PMO: one central ground truth, computed status, watermelon detection and decision-ready briefings rendered to web, PowerPoint, e-mail and Teams.",
+  "author": { "name": "Lars-Oliver Willrich" },
+  "homepage": "https://github.com/larswillrich/groundtruth",
+  "repository": "https://github.com/larswillrich/groundtruth",
+  "keywords": ["pmo", "project-management", "status-reporting", "steering-committee", "agents"]
+}

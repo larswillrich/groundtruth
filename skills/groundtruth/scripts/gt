@@ -1,0 +1,64 @@
+#!/bin/sh
+# GROUNDTRUTH launcher - finds or installs the runtime, then runs it.
+#
+#   gt <args>            run groundtruth (installs on first use)
+#   gt --upgrade         reinstall the latest runtime
+#
+# Environment (for enterprise networks):
+#   GROUNDTRUTH_SOURCE   what to install; default: the GitHub repo. Can be a wheel
+#                        file, a local checkout, or a package name on an internal index.
+#   GROUNDTRUTH_HOME     where the runtime lives; default: ~/.groundtruth
+set -e
+
+# Installed as a Claude Code plugin, the whole repository ships alongside this
+# skill: install from that copy (no second download, versions stay in sync).
+BUNDLE="$(cd "$(dirname "$0")/../../.." 2>/dev/null && pwd)"
+BUNDLE_VERSION=""
+if [ -f "$BUNDLE/pyproject.toml" ] && grep -q '^name = "groundtruth"' "$BUNDLE/pyproject.toml"; then
+  BUNDLE_VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$BUNDLE/pyproject.toml" | head -n 1)"
+  DEFAULT_SRC="$BUNDLE"
+else
+  DEFAULT_SRC="git+https://github.com/larswillrich/groundtruth@main"
+fi
+SRC="${GROUNDTRUTH_SOURCE:-$DEFAULT_SRC}"
+HOME_DIR="${GROUNDTRUTH_HOME:-$HOME/.groundtruth}"
+VENV="$HOME_DIR/venv"
+# POSIX venvs use bin/, Windows (Git Bash) venvs use Scripts/
+vbin() { if [ -d "$VENV/Scripts" ]; then echo "$VENV/Scripts"; else echo "$VENV/bin"; fi; }
+BIN="$(vbin)/groundtruth"
+
+install_runtime() {
+  echo "GROUNDTRUTH: installing runtime into $VENV (one-time) ..." >&2
+  rm -rf "$VENV"
+  mkdir -p "$HOME_DIR"
+  if command -v uv >/dev/null 2>&1; then
+    uv venv -q --python 3.12 "$VENV" >&2
+    uv pip install -q --python "$(vbin)/python" "$SRC" >&2
+  else
+    PY="$(command -v python3 || command -v python || true)"
+    if [ -z "$PY" ] || ! "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)'; then
+      echo "GROUNDTRUTH needs Python 3.11+ or uv (https://docs.astral.sh/uv/)." >&2
+      exit 1
+    fi
+    "$PY" -m venv "$VENV" >&2
+    "$(vbin)/python" -m pip install -q --upgrade pip >&2
+    "$(vbin)/python" -m pip install -q "$SRC" >&2
+  fi
+  BIN="$(vbin)/groundtruth"
+  echo "GROUNDTRUTH: ready ($("$BIN" --version))" >&2
+}
+
+if [ "$1" = "--upgrade" ]; then
+  install_runtime
+  exit 0
+fi
+if [ -z "$GROUNDTRUTH_MANAGED_ONLY" ] && command -v groundtruth >/dev/null 2>&1; then
+  exec groundtruth "$@"
+fi
+if ! [ -x "$BIN" ] && ! [ -x "$BIN.exe" ]; then
+  install_runtime
+elif [ -n "$BUNDLE_VERSION" ] && [ -z "$GROUNDTRUTH_SOURCE" ] && \
+     [ "$("$BIN" --version 2>/dev/null)" != "groundtruth $BUNDLE_VERSION" ]; then
+  install_runtime   # plugin was updated
+fi
+exec "$BIN" "$@"
