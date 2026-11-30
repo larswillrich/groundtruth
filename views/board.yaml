@@ -1,0 +1,10 @@
+# One page for the executive board: situation, numbers, decisions. Nothing else.
+id: board
+order: 2
+title: Executive Board One-Pager
+audience: Executive board
+description: The programme in sixty seconds.
+sections:
+  - headline
+  - kpis
+  - decisions

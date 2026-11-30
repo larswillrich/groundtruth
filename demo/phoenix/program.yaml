@@ -1,0 +1,51 @@
+# Program "Phoenix" - a fully synthetic core banking modernisation program.
+# Every person, number and ticket in this folder is invented for demo purposes.
+
+program:
+  id: PHX
+  name: "Phoenix - Core Banking Modernisation"
+  sponsor: "Chief Operating Officer"
+  start: 2027-01-04
+  as_of: 2027-06-07
+  currency: EUR
+  description: >
+    Replace the legacy core banking system, migrate 4.2m customer accounts and
+    open the new platform to digital channels. 14 workstreams, 230 people,
+    three delivery partners.
+
+workstreams:
+  - { id: WS01, name: "Program Office",            lead: "A. Becker",   status_owner: "A. Becker" }
+  - { id: WS02, name: "Target Architecture",       lead: "M. Okafor",   status_owner: "M. Okafor" }
+  - { id: WS03, name: "Core Banking Platform",     lead: "J. Lindqvist", status_owner: "J. Lindqvist" }
+  - { id: WS04, name: "Data Migration",            lead: "P. Sharma",   status_owner: "P. Sharma" }
+  - { id: WS05, name: "Payments",                  lead: "L. Moreau",   status_owner: "L. Moreau" }
+  - { id: WS06, name: "Cards",                     lead: "T. Nowak",    status_owner: "T. Nowak" }
+  - { id: WS07, name: "Core Banking Integration",  lead: "R. Costa",    status_owner: "R. Costa" }
+  - { id: WS08, name: "Identity & Access",         lead: "S. Yilmaz",   status_owner: "S. Yilmaz" }
+  - { id: WS09, name: "Digital Channels",          lead: "K. Andersen", status_owner: "K. Andersen" }
+  - { id: WS10, name: "Regulatory Reporting",      lead: "E. Rossi",    status_owner: "E. Rossi" }
+  - { id: WS11, name: "Testing & Quality",         lead: "D. Kim",      status_owner: "D. Kim" }
+  - { id: WS12, name: "Cloud Infrastructure",      lead: "H. Weber",    status_owner: "H. Weber" }
+  - { id: WS13, name: "Change & Training",         lead: "N. Dubois",   status_owner: "N. Dubois" }
+  - { id: WS14, name: "Legacy Decommissioning",    lead: "F. Ahmed",    status_owner: "F. Ahmed" }
+
+milestones:
+  - { id: M01, workstream_id: WS02, name: "Target architecture signed off",        due: 2027-03-31, critical: true,  done: true }
+  - { id: M02, workstream_id: WS03, name: "Core platform release 1 in production",  due: 2027-08-31, critical: true }
+  - { id: M03, workstream_id: WS04, name: "Migration dress rehearsal 1",           due: 2027-09-15, critical: true }
+  - { id: M04, workstream_id: WS07, name: "Core banking API gateway live (Q2 go-live)", due: 2027-06-30, critical: true }
+  - { id: M05, workstream_id: WS05, name: "SEPA instant on new platform",           due: 2027-10-31, critical: false }
+  - { id: M06, workstream_id: WS06, name: "Card issuing integration tested",        due: 2027-09-30, critical: false }
+  - { id: M07, workstream_id: WS08, name: "Single sign-on for staff",               due: 2027-07-31, critical: false }
+  - { id: M08, workstream_id: WS09, name: "Mobile app on new core (beta)",          due: 2027-08-15, critical: true }
+  - { id: M09, workstream_id: WS10, name: "Regulatory reports parallel run",        due: 2027-11-30, critical: false }
+  - { id: M10, workstream_id: WS11, name: "End-to-end test environment ready",      due: 2027-07-15, critical: false }
+  - { id: M11, workstream_id: WS12, name: "Production landing zone certified",      due: 2027-05-31, critical: true,  done: true }
+  - { id: M12, workstream_id: WS13, name: "Branch staff training wave 1",           due: 2027-10-15, critical: false }
+  - { id: M13, workstream_id: WS14, name: "Legacy archive concept approved",        due: 2027-08-31, critical: false }
+  - { id: M14, workstream_id: WS01, name: "Q3 portfolio re-baseline",               due: 2027-07-10, critical: false }
+
+dependencies:
+  - { id: D-03, workstream_id: WS04, milestone_id: M02, description: "Migration rehearsal needs core platform release 1" }
+  - { id: D-08, workstream_id: WS11, milestone_id: M11, description: "Test environment runs in the certified landing zone" }
+  - { id: D-17, workstream_id: WS09, milestone_id: M04, description: "Mobile app beta consumes the core banking API gateway" }

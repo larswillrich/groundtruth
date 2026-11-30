@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ vm.view.title }} · {{ vm.program.name }} · GROUNDTRUTH</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --panel: #ffffff; --ink: #14181f; --muted: #5b6472; --line: #e3e6eb;
+    --accent: #0f766e; --accent-soft: #e6f4f2;
+    --green: #15803d; --green-soft: #e8f5ec; --amber: #b45309; --amber-soft: #fdf3e3;
+    --red: #b91c1c; --red-soft: #fdecec; --chip: #eef0f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0e1116; --panel: #161b22; --ink: #e6e9ee; --muted: #98a1ae; --line: #2a313b;
+      --accent: #2dd4bf; --accent-soft: #10302d;
+      --green: #4ade80; --green-soft: #12291b; --amber: #fbbf24; --amber-soft: #2e2410;
+      --red: #f87171; --red-soft: #321516; --chip: #222934;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 2; }
+  .bar { max-width: 1240px; margin: 0 auto; padding: 14px 24px; display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+  .brand { font-weight: 800; letter-spacing: .14em; font-size: 13px; color: var(--accent); }
+  .brand small { display: block; letter-spacing: 0; font-weight: 500; color: var(--muted); font-size: 12px; }
+  nav { display: flex; gap: 4px; flex-wrap: wrap; }
+  nav a { color: var(--muted); text-decoration: none; padding: 6px 12px; border-radius: 8px; font-size: 14px; }
+  nav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+  .channels { margin-left: auto; display: flex; gap: 6px; align-items: center; font-size: 13px; color: var(--muted); }
+  .channels a { color: var(--ink); border: 1px solid var(--line); padding: 4px 10px; border-radius: 999px; text-decoration: none; }
+  main { max-width: 1240px; margin: 0 auto; padding: 28px 24px 64px; }
+  .intro { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  h1 { font-size: 28px; margin: 0; letter-spacing: -.01em; }
+  .meta { color: var(--muted); font-size: 13px; }
+  section { margin-top: 28px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 10px; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+  .headline { padding: 20px 24px; font-size: 18px; line-height: 1.55; border-left: 4px solid var(--accent); }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  .kpi { padding: 16px 18px; }
+  .kpi .v { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .kpi .l { color: var(--muted); font-size: 13px; }
+  .kpi .s { color: var(--muted); font-size: 12px; }
+  .tone-green .v { color: var(--green); } .tone-amber .v { color: var(--amber); } .tone-red .v { color: var(--red); }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+  .pill.green { background: var(--green-soft); color: var(--green); }
+  .pill.amber { background: var(--amber-soft); color: var(--amber); }
+  .pill.red { background: var(--red-soft); color: var(--red); }
+  .pill.done, .pill.neutral { background: var(--chip); color: var(--muted); }
+  .chip { display: inline-block; background: var(--chip); color: var(--muted); border-radius: 6px; padding: 1px 7px; font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; margin: 2px 4px 0 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .why { color: var(--muted); font-size: 13px; margin: 2px 0 4px; }
+  .melon { color: var(--red); font-weight: 600; font-size: 12px; }
+  .decision { padding: 20px 24px; margin-bottom: 12px; }
+  .decision h3 { margin: 0 0 6px; font-size: 18px; }
+  .decision .ctx { color: var(--muted); margin: 0 0 14px; }
+  .options { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+  .opt { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .opt.rec { border-color: var(--accent); background: var(--accent-soft); }
+  .opt b { display: block; margin-bottom: 4px; }
+  .opt .tag { font-size: 11px; color: var(--accent); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+  .opt p { margin: 0; color: var(--muted); font-size: 13px; }
+  .attest { font-size: 12px; color: var(--muted); }
+  .attest.challenged { color: var(--amber); }
+  form.att { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  form.att input[type=text] { flex: 1; min-width: 140px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); font-size: 12px; }
+  form.att button { font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  form.att button.ok { border-color: var(--green); color: var(--green); }
+  form.att button.no { border-color: var(--amber); color: var(--amber); }
+  footer { max-width: 1240px; margin: 0 auto; padding: 0 24px 40px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <div class="brand">GROUNDTRUTH<small>{{ vm.program.name }}</small></div>
+  <nav>{% for v in views %}<a href="{{ link(v.id) }}" class="{{ 'on' if v.id == vm.view.id }}">{{ v.title }}</a>{% endfor %}</nav>
+  {% if exports %}<div class="channels">Same view as
+    <a href="/export/{{ vm.view.id }}.pptx">PowerPoint</a><a href="/export/{{ vm.view.id }}.eml">E-mail</a><a href="/export/{{ vm.view.id }}.teams.json">Teams</a><a href="/api/views/{{ vm.view.id }}">JSON</a>
+  </div>{% endif %}
+</div></header>
+
+<main>
+  <div class="intro">
+    <div><h1>{{ vm.view.title }}</h1><div class="meta">{{ vm.view.audience }} · {{ vm.view.description }}</div></div>
+    <div class="meta">Data as of <b>{{ vm.program.as_of }}</b> · rendered {{ vm.generated_at }}</div>
+  </div>
+
+{% for sec in vm.sections %}
+  <section>
+  <h2>{{ sec.title }}</h2>
+
+  {% if sec.type == "headline" %}
+    <div class="panel headline">{{ sec.data.text }}{% for r in sec.data.refs %} <span class="chip">{{ r }}</span>{% endfor %}</div>
+
+  {% elif sec.type == "kpis" %}
+    <div class="kpis">{% for k in sec.data %}
+      <div class="panel kpi tone-{{ k.tone }}"><div class="v">{{ k.value }}</div><div class="l">{{ k.label }}</div>{% if k.sub %}<div class="s">{{ k.sub }}</div>{% endif %}</div>
+    {% endfor %}</div>
+
+  {% elif sec.type == "decisions" %}
+    {% for d in sec.data %}
+    <div class="panel decision">
+      <div class="meta">{{ d.workstream }} · decide by <b>{{ d.decide_by }}</b></div>
+      <h3>{{ d.title }}</h3>
+      <p class="ctx">{{ d.context }} {% for r in d.refs %}<span class="chip">{{ r }}</span>{% endfor %}</p>
+      <div class="options">{% for o in d.options %}
+        <div class="opt {{ 'rec' if o.label == d.recommended }}">{% if o.label == d.recommended %}<span class="tag">Recommended</span>{% endif %}
+          <b>{{ o.label }} · {{ o.description }}</b><p>{{ o.impact }}</p></div>
+      {% endfor %}</div>
+    </div>
+    {% else %}<div class="panel headline">No decisions needed. Everything within tolerance.</div>{% endfor %}
+
+  {% elif sec.type in ("status_grid", "watermelons") %}
+    <div class="panel"><table>
+      <tr><th>Workstream</th><th>Computed</th><th>Reported</th><th>Why (evidence)</th><th>Status owner</th></tr>
+      {% for r in sec.data %}
+      <tr>
+        <td><b>{{ r.id }}</b> {{ r.name }}</td>
+        <td><span class="pill {{ r.computed }}">{{ r.computed }}</span></td>
+        <td>{% if r.reported %}<span class="pill {{ r.reported }}">{{ r.reported }}</span>{% if r.watermelon %}<div class="melon">🍉 watermelon</div>{% endif %}{% endif %}</td>
+        <td>{% for why in r.rationale[:2] %}<div class="why">{{ why }}</div>{% endfor %}<div>{% for ref in r.refs %}<span class="chip">{{ ref }}</span>{% endfor %}</div></td>
+        <td>{{ r.owner }}
+          {% if r.attestation %}<div class="attest {{ r.attestation.verdict }}">{{ '✓ confirmed' if r.attestation.verdict == 'confirmed' else '⚑ challenged' }}{% if r.attestation.comment %}: “{{ r.attestation.comment }}”{% endif %}</div>
+          {% else %}<div class="attest">awaiting confirmation</div>{% endif %}
+          {% if interactive %}<form class="att" method="post" action="/attest/{{ r.id }}?view={{ vm.view.id }}">
+            <input type="hidden" name="by" value="{{ r.owner }}"><input type="text" name="comment" placeholder="reason">
+            <button class="ok" name="verdict" value="confirmed">Confirm</button><button class="no" name="verdict" value="challenged">Challenge</button>
+          </form>{% endif %}
+        </td>
+      </tr>
+      {% else %}<tr><td colspan="5">None. Reported and computed status agree.</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "signals" %}
+    <div class="panel"><table>
+      <tr><th></th><th>Workstream</th><th>Signal</th><th>Rule</th></tr>
+      {% for s in sec.data %}<tr><td><span class="pill {{ s.severity }}">{{ s.severity }}</span></td><td>{{ s.workstream }}</td>
+        <td>{{ s.message }}<div>{% for r in s.refs %}<span class="chip">{{ r }}</span>{% endfor %}</div></td><td class="meta">{{ s.rule }}</td></tr>
+      {% else %}<tr><td colspan="4">No signals.</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "risks" %}
+    <div class="panel"><table>
+      <tr><th>Severity</th><th>Risk</th><th>Workstream</th><th>Mitigation</th><th>Source</th></tr>
+      {% for r in sec.data %}<tr><td><span class="pill {{ {'high':'red','medium':'amber','low':'green'}[r.severity] }}">{{ r.severity }}</span></td>
+        <td>{{ r.title }}</td><td>{{ r.workstream }}</td><td>{{ r.mitigation or '—' }}</td><td>{% for x in r.refs %}<span class="chip">{{ x }}</span>{% endfor %}</td></tr>
+      {% else %}<tr><td colspan="5">No risks.</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "dependencies" %}
+    <div class="panel"><table>
+      <tr><th>ID</th><th>Consumer</th><th>Needs</th><th>From</th><th>Due</th><th></th></tr>
+      {% for d in sec.data %}<tr><td>{{ d.id }}</td><td>{{ d.consumer }}</td><td>{{ d.milestone }}<div class="why">{{ d.description }}</div></td><td>{{ d.provider }}</td><td>{{ d.due }}</td>
+        <td>{% if d.at_risk %}<span class="pill red">at risk</span>{% else %}<span class="pill green">ok</span>{% endif %}</td></tr>
+      {% else %}<tr><td colspan="6">No dependency at risk.</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "milestones" %}
+    <div class="panel"><table>
+      <tr><th>Milestone</th><th>Workstream</th><th>Due</th><th class="num">Days left</th><th>State</th></tr>
+      {% for m in sec.data %}<tr><td><b>{{ m.id }}</b> {{ m.name }}{% if m.critical %} <span class="chip">critical path</span>{% endif %}</td><td>{{ m.workstream }}</td><td>{{ m.due }}</td>
+        <td class="num">{{ m.days_left if m.state != 'done' else '—' }}</td><td><span class="pill {{ m.state }}">{{ 'on track' if m.state == 'green' else ('at risk' if m.state in ('amber','red') else m.state) }}</span></td></tr>
+      {% endfor %}
+    </table></div>
+
+  {% elif sec.type == "actions" %}
+    <div class="panel"><table>
+      <tr><th>Action</th><th>Owner</th><th>Due</th><th>Workstream</th><th>Source</th></tr>
+      {% for a in sec.data %}<tr><td>{{ a.title }}</td><td>{{ a.owner }}</td><td>{{ a.due or '—' }}{% if a.overdue %} <span class="pill red">overdue</span>{% endif %}</td><td>{{ a.workstream }}</td><td>{% for x in a.refs %}<span class="chip">{{ x }}</span>{% endfor %}</td></tr>
+      {% else %}<tr><td colspan="5">No open actions.</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "recent_decisions" %}
+    <div class="panel"><table>
+      <tr><th>Date</th><th>Decision</th><th>By</th><th>Workstream</th><th>Source</th></tr>
+      {% for d in sec.data %}<tr><td>{{ d.date }}</td><td>{{ d.title }}</td><td>{{ d.by }}</td><td>{{ d.workstream }}</td><td>{% for x in d.refs %}<span class="chip">{{ x }}</span>{% endfor %}</td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "budget" %}
+    <div class="panel"><table>
+      <tr><th>Workstream</th><th>Cost center</th><th class="num">Budget</th><th class="num">Plan to date</th><th class="num">Actual</th><th class="num">Variance</th></tr>
+      {% for b in sec.data %}<tr><td>{{ b.workstream }}</td><td><span class="chip">sap-co:{{ b.cost_center }}</span></td><td class="num">{{ "{:,.0f}".format(b.total) }}</td><td class="num">{{ "{:,.0f}".format(b.plan) }}</td><td class="num">{{ "{:,.0f}".format(b.actual) }}</td>
+        <td class="num"><span class="pill {{ 'red' if b.variance_pct > 20 else ('amber' if b.variance_pct > 5 else 'green') }}">{{ "%+.1f"|format(b.variance_pct) }}%</span></td></tr>{% endfor %}
+    </table></div>
+
+  {% elif sec.type == "audit" %}
+    <div class="panel"><table>
+      <tr><th>#</th><th>When (UTC)</th><th>Actor</th><th>Action</th><th>Object</th><th>Detail</th></tr>
+      {% for e in sec.data %}<tr><td class="meta">{{ e.seq }}</td><td class="meta">{{ e.at }}</td><td><span class="chip">{{ e.actor }}</span></td><td>{{ e.action }}</td><td>{{ e.kind }}:{{ e.entity_id }}</td><td class="meta">{{ e.detail or '' }}</td></tr>{% endfor %}
+    </table></div>
+  {% endif %}
+  </section>
+{% endfor %}
+</main>
+<footer>GROUNDTRUTH · One central ground truth. This page is a channel; it stores nothing. Every number links back to its source system. Demo data is synthetic.</footer>
+</body>
+</html>

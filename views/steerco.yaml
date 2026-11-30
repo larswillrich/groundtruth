@@ -1,0 +1,21 @@
+# Steering committee briefing. Decisions first, evidence second, exceptions only.
+# Every channel (web, pptx, email, teams) renders exactly this definition.
+id: steerco
+order: 1
+title: Steering Committee Briefing
+audience: Steering committee
+description: What needs a decision, where we stand, and why we believe it.
+sections:
+  - headline
+  - kpis
+  - decisions
+  - type: status_grid
+    title: "Exceptions (all other workstreams computed green)"
+    only_exceptions: true
+  - type: signals
+    min_severity: amber
+    limit: 8
+  - type: dependencies
+    only_at_risk: true
+  - type: milestones
+    only_critical: true

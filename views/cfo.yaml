@@ -1,0 +1,14 @@
+# Example of a client-specific template: a CFO cares about money and dates.
+# Copy this file, change the sections - no code change needed.
+id: cfo
+order: 4
+title: Finance Briefing
+audience: CFO / Controlling
+description: Budget burn, cost of delay and the decisions that move money.
+sections:
+  - headline
+  - type: budget
+    title: Budget variance by workstream
+  - decisions
+  - type: milestones
+    only_critical: true

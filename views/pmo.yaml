@@ -1,0 +1,20 @@
+# The operational cockpit for the PMO team (Agent Operators): everything, including the audit trail.
+id: pmo
+order: 3
+title: PMO Operations Cockpit
+audience: PMO team
+description: All signals, RAID, actions and the full audit trail of what agents and humans changed.
+sections:
+  - kpis
+  - status_grid
+  - watermelons
+  - type: signals
+    min_severity: amber
+  - risks
+  - actions
+  - recent_decisions
+  - milestones
+  - dependencies
+  - budget
+  - type: audit
+    limit: 20
